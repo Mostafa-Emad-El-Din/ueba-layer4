@@ -1,0 +1,354 @@
+features:
+  # ---------------------------------------------------------------------------
+  # Authentication domain
+  # ---------------------------------------------------------------------------
+  - name: auth_login_count
+    domain: authentication
+    entity_type: user
+    description: Total authentication attempts for the user in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+    event_filter:
+      event.category: authentication
+    aggregation: count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Baseline volume per user; spikes indicate automated or shared-account activity.
+
+  - name: auth_failed_login_count
+    domain: authentication
+    entity_type: user
+    description: Number of failed authentication attempts for the user in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "event.outcome"
+      - "user.name"
+    event_filter:
+      event.category: authentication
+      event.outcome: failure
+    aggregation: count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Direct indicator of brute-force or credential-stuffing attempts.
+
+  - name: auth_failed_login_ratio
+    domain: authentication
+    entity_type: user
+    description: Ratio of failed logins to total logins for the user in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "event.outcome"
+      - "user.name"
+    event_filter:
+      event.category: authentication
+    aggregation: ratio
+    window: "1h"
+    dtype: float
+    baseline_method: mean_std
+    notes: Normalizes failures by user login volume to reduce noise on busy accounts.
+
+  - name: auth_after_hours_login_count
+    domain: authentication
+    entity_type: user
+    description: Authentication events occurring outside configured business hours (UTC).
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+    event_filter:
+      event.category: authentication
+    aggregation: count_after_hours
+    window: "1d"
+    dtype: int
+    baseline_method: mean_std
+    notes: Business hours window to be finalized with AD/lab timezone policy.
+
+  - name: auth_distinct_source_ips
+    domain: authentication
+    entity_type: user
+    description: Distinct source IP addresses used by the user to authenticate.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+      - "source.ip"
+    event_filter:
+      event.category: authentication
+    aggregation: distinct_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Sudden increase suggests credential sharing or distributed attack.
+
+  - name: auth_distinct_hosts
+    domain: authentication
+    entity_type: user
+    description: Distinct target hosts accessed by the user via authentication.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+      - "host.name"
+    event_filter:
+      event.category: authentication
+    aggregation: distinct_count
+    window: "1d"
+    dtype: int
+    baseline_method: mean_std
+    notes: Captures lateral movement across workstations and servers.
+
+  - name: auth_first_seen_host_rate
+    domain: authentication
+    entity_type: user
+    description: Fraction of authenticated hosts not previously seen in the user's history.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+      - "host.name"
+    event_filter:
+      event.category: authentication
+    aggregation: novelty_rate
+    window: "1d"
+    dtype: float
+    baseline_method: rarity
+    notes: Requires rolling historical host set per user (implemented W3-W4).
+
+  - name: auth_consecutive_failures_then_success
+    domain: authentication
+    entity_type: user
+    description: Count of sequences where >= 3 failed logins are followed by a success.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "event.outcome"
+      - "user.name"
+    event_filter:
+      event.category: authentication
+    aggregation: sequence_count
+    window: "1h"
+    dtype: int
+    baseline_method: rarity
+    notes: Classic credential-compromise pattern.
+
+  # ---------------------------------------------------------------------------
+  # Process domain
+  # ---------------------------------------------------------------------------
+  - name: proc_execution_count
+    domain: process
+    entity_type: host
+    description: Total process execution events observed on the host in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "process.name"
+    event_filter:
+      event.category: process
+    aggregation: count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Detects automated scripting bursts or ransomware activity.
+
+  - name: proc_distinct_names
+    domain: process
+    entity_type: host
+    description: Distinct process names executed on the host in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "process.name"
+    event_filter:
+      event.category: process
+    aggregation: distinct_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Discovery/enumeration tools often spike distinct process diversity.
+
+  - name: proc_rare_process_count
+    domain: process
+    entity_type: user
+    description: Executions of processes rarely or never seen in the user's baseline history.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+      - "process.name"
+      - "process.executable"
+    event_filter:
+      event.category: process
+    aggregation: rare_count
+    window: "1d"
+    dtype: int
+    baseline_method: rarity
+    notes: Flags living-off-the-land binaries or newly dropped tools.
+
+  - name: proc_privileged_count
+    domain: process
+    entity_type: user
+    description: Executions of privileged/admin processes (e.g. sudo, runas, powershell).
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "user.name"
+      - "process.name"
+      - "process.command_line"
+    event_filter:
+      event.category: process
+    aggregation: filtered_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Privileged binary list will be maintained in config in W3.
+
+  - name: proc_suspicious_parent_child_count
+    domain: process
+    entity_type: host
+    description: Count of suspicious parent-to-child process spawns (e.g. winword -> cmd/powershell).
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "process.parent.name"
+      - "process.name"
+    event_filter:
+      event.category: process
+    aggregation: pair_match_count
+    window: "1h"
+    dtype: int
+    baseline_method: rarity
+    notes: Targets macro execution, web-shell spawns, and LOLBins.
+
+  # ---------------------------------------------------------------------------
+  # Network domain
+  # ---------------------------------------------------------------------------
+  - name: net_bytes_out
+    domain: network
+    entity_type: host
+    description: Total outbound bytes sent by the host in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "source.bytes"
+      - "network.direction"
+    event_filter:
+      event.category: network
+      network.direction: outbound
+    aggregation: sum
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Primary signal for data staging or exfiltration.
+
+  - name: net_bytes_in
+    domain: network
+    entity_type: host
+    description: Total inbound bytes received by the host in the window.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "destination.bytes"
+      - "network.direction"
+    event_filter:
+      event.category: network
+    aggregation: sum
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Complements net_bytes_out for asymmetric transfer detection.
+
+  - name: net_connection_count
+    domain: network
+    entity_type: ip
+    description: Total network connection events initiated by the source IP.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "source.ip"
+    event_filter:
+      event.category: network
+    aggregation: count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Captures C2 beaconing bursts or scanning activity.
+
+  - name: net_distinct_dest_ips
+    domain: network
+    entity_type: ip
+    description: Distinct destination IP addresses contacted by the source IP.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "source.ip"
+      - "destination.ip"
+    event_filter:
+      event.category: network
+    aggregation: distinct_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: High fan-out indicates horizontal port/host scanning.
+
+  - name: net_distinct_dest_ports
+    domain: network
+    entity_type: ip
+    description: Distinct destination ports contacted by the source IP.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "source.ip"
+      - "destination.port"
+    event_filter:
+      event.category: network
+    aggregation: distinct_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Detects vertical port scanning.
+
+  - name: net_rare_dest_ip_count
+    domain: network
+    entity_type: host
+    description: Connections to destination IPs not previously seen in the host's history.
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "destination.ip"
+    event_filter:
+      event.category: network
+    aggregation: rare_count
+    window: "1d"
+    dtype: int
+    baseline_method: rarity
+    notes: Highlights novel external C2 or unauthorized egress endpoints.
+
+  - name: net_nonstandard_port_count
+    domain: network
+    entity_type: host
+    description: Connections to destination ports outside the standard allowlist (80, 443, 22, 53, 389, 445).
+    ecs_fields:
+      - "@timestamp"
+      - "event.category"
+      - "host.name"
+      - "destination.port"
+      - "network.protocol"
+    event_filter:
+      event.category: network
+    aggregation: filtered_count
+    window: "1h"
+    dtype: int
+    baseline_method: mean_std
+    notes: Catches reverse shells (e.g. port 4444) and tunneling.
