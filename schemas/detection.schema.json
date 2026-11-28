@@ -1,0 +1,342 @@
+{
+  "$defs": {
+    "EntityRef": {
+      "additionalProperties": false,
+      "description": "Identifies the scored entity.",
+      "examples": [
+        {
+          "id": "jdoe",
+          "type": "user"
+        }
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/EntityType"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "EntityRef",
+      "type": "object"
+    },
+    "EntityType": {
+      "description": "Supported UEBA entity types.",
+      "enum": [
+        "user",
+        "host",
+        "ip"
+      ],
+      "title": "EntityType",
+      "type": "string"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Pointer to a supporting ECS event document in Elasticsearch.",
+      "examples": [
+        {
+          "doc_id": "abc123",
+          "index": "logs-sample-2026.11.20",
+          "timestamp": "2026-11-20T01:42:10Z"
+        }
+      ],
+      "properties": {
+        "index": {
+          "minLength": 1,
+          "title": "Index",
+          "type": "string"
+        },
+        "doc_id": {
+          "minLength": 1,
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "doc_id",
+        "timestamp"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "ModelScores": {
+      "additionalProperties": false,
+      "description": "Per-model 0\u2013100 sub-scores (graph is reserved until Jan 2027).",
+      "examples": [
+        {
+          "graph": null,
+          "isolation_forest": 84.0,
+          "statistical": 78.5
+        }
+      ],
+      "properties": {
+        "statistical": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Statistical"
+        },
+        "isolation_forest": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Isolation Forest"
+        },
+        "graph": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Graph"
+        }
+      },
+      "title": "ModelScores",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Detection severity levels (thresholds co-designed with Layer 5B).",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Signal": {
+      "additionalProperties": false,
+      "description": "Single behavioral signal contributing to an entity's risk score.",
+      "examples": [
+        {
+          "baseline_value": 0.2,
+          "contribution": 0.45,
+          "description": "12 logins outside 07:00-19:00 UTC vs baseline 0.2",
+          "name": "after_hours_login_count",
+          "observed_value": 12.0
+        }
+      ],
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "contribution": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Contribution",
+          "type": "number"
+        },
+        "observed_value": {
+          "title": "Observed Value",
+          "type": "number"
+        },
+        "baseline_value": {
+          "title": "Baseline Value",
+          "type": "number"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "contribution",
+        "observed_value",
+        "baseline_value",
+        "description"
+      ],
+      "title": "Signal",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "description": "Half-open or closed UTC-aware analysis time window with ``end > start``.",
+      "examples": [
+        {
+          "end": "2026-11-20T02:00:00Z",
+          "start": "2026-11-20T01:00:00Z"
+        }
+      ],
+      "properties": {
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Validated Detection JSON emitted by Layer 4 to Layer 5.",
+  "examples": [
+    {
+      "confidence": 0.88,
+      "created_at": "2026-11-20T02:00:05Z",
+      "detection_id": "2c8d3f2e-5f4a-4b1e-9a2d-112233445566",
+      "entity": {
+        "id": "jdoe",
+        "type": "user"
+      },
+      "evidence": [
+        {
+          "doc_id": "abc123",
+          "index": "logs-sample-2026.11.20",
+          "timestamp": "2026-11-20T01:42:10Z"
+        }
+      ],
+      "model_scores": {
+        "graph": null,
+        "isolation_forest": 84.0,
+        "statistical": 78.5
+      },
+      "risk_score": 82.5,
+      "schema_version": "1.0",
+      "severity": "high",
+      "source": "layer4-ueba",
+      "tags": [
+        "T1078"
+      ],
+      "top_signals": [
+        {
+          "baseline_value": 0.2,
+          "contribution": 0.55,
+          "description": "12 logins outside business hours",
+          "name": "after_hours_login_count",
+          "observed_value": 12.0
+        }
+      ],
+      "window": {
+        "end": "2026-11-20T02:00:00Z",
+        "start": "2026-11-20T01:00:00Z"
+      }
+    }
+  ],
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "detection_id": {
+      "format": "uuid",
+      "title": "Detection Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "source": {
+      "default": "layer4-ueba",
+      "title": "Source",
+      "type": "string"
+    },
+    "entity": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "window": {
+      "$ref": "#/$defs/TimeWindow"
+    },
+    "risk_score": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Risk Score",
+      "type": "number"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "top_signals": {
+      "items": {
+        "$ref": "#/$defs/Signal"
+      },
+      "maxItems": 10,
+      "title": "Top Signals",
+      "type": "array"
+    },
+    "model_scores": {
+      "$ref": "#/$defs/ModelScores"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRef"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entity",
+    "window",
+    "risk_score",
+    "severity",
+    "confidence",
+    "model_scores"
+  ],
+  "title": "Detection",
+  "type": "object"
+}
