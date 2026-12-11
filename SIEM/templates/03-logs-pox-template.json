@@ -1,0 +1,29 @@
+{
+  "index_patterns": ["logs-pox-*"],
+  "data_stream": {},
+  "priority": 200,
+  "composed_of": ["ueba-ecs-common"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "openflow": {
+          "properties": {
+            "dpid": { "type": "keyword" },
+            "table_id": { "type": "long" },
+            "priority": { "type": "long" },
+            "cookie": { "type": "keyword" },
+            "idle_timeout": { "type": "long" },
+            "hard_timeout": { "type": "long" },
+            "duration_sec": { "type": "long" },
+            "packet_count": { "type": "long" },
+            "byte_count": { "type": "long" },
+            "in_port": { "type": "long" },
+            "out_port": { "type": "long" },
+            "actions": { "type": "keyword" },
+            "event_type": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  }
+}
