@@ -9,8 +9,6 @@ SIEM/
 ├── README.md
 ├── apply_templates.sh
 ├── kibana-dev-tools.md
-├── policies/
-│   └── ueba-logs-ilm.json
 └── templates/
     ├── 01-ueba-ecs-common.json
     ├── 02-logs-pfsense-template.json
