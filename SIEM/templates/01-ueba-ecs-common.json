@@ -29,7 +29,7 @@
             "provider": { "type": "keyword" },
             "id": { "type": "keyword" },
             "hash": { "type": "keyword" },
-            "original": { "type": "keyword" },
+            "original": { "type": "keyword", "index": false, "doc_values": false },
             "duration": { "type": "long" },
             "sequence": { "type": "long" },
             "severity": { "type": "long" },

@@ -2,6 +2,26 @@
 
 Run these commands in order inside **Kibana -> Management -> Dev Tools**.
 
+## 0. ueba-logs (Index Lifecycle Policy)
+
+```json
+PUT _ilm/policy/ueba-logs
+{
+  "policy": {
+    "phases": {
+      "hot": {
+        "actions": {
+          "rollover": {
+            "max_age": "30d",
+            "max_primary_shard_size": "50gb"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
 ## 1. ueba-ecs-common (Component Template)
 
 ```json
@@ -37,7 +57,7 @@ PUT _component_template/ueba-ecs-common
             "provider": { "type": "keyword" },
             "id": { "type": "keyword" },
             "hash": { "type": "keyword" },
-            "original": { "type": "keyword" },
+            "original": { "type": "keyword", "index": false, "doc_values": false },
             "duration": { "type": "long" },
             "sequence": { "type": "long" },
             "severity": { "type": "long" },
@@ -333,6 +353,9 @@ PUT _index_template/logs-pfsense-template
   "priority": 200,
   "composed_of": ["ueba-ecs-common"],
   "template": {
+    "settings": {
+      "index.lifecycle.name": "ueba-logs"
+    },
     "mappings": {
       "properties": {
         "source": {
@@ -412,6 +435,9 @@ PUT _index_template/logs-pox-template
   "priority": 200,
   "composed_of": ["ueba-ecs-common"],
   "template": {
+    "settings": {
+      "index.lifecycle.name": "ueba-logs"
+    },
     "mappings": {
       "properties": {
         "openflow": {

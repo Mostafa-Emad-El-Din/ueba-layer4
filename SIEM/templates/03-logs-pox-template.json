@@ -4,6 +4,9 @@
   "priority": 200,
   "composed_of": ["ueba-ecs-common"],
   "template": {
+    "settings": {
+      "index.lifecycle.name": "ueba-logs"
+    },
     "mappings": {
       "properties": {
         "openflow": {
