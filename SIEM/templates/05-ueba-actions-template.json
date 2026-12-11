@@ -1,0 +1,24 @@
+{
+  "index_patterns": ["ueba-actions-*"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "action_id": { "type": "keyword" },
+        "detection_id": { "type": "keyword" },
+        "entity_id": { "type": "keyword" },
+        "target_dpid": { "type": "keyword" },
+        "rule_id": { "type": "keyword" },
+        "status": { "type": "keyword" },
+        "policy_verdict": { "type": "keyword" },
+        "ttl_seconds": { "type": "long" },
+        "expires_at": { "type": "date" }
+      }
+    }
+  }
+}
