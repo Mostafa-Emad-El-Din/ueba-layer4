@@ -1,0 +1,76 @@
+{
+  "index_patterns": ["logs-pfsense-*"],
+  "data_stream": {},
+  "priority": 200,
+  "composed_of": ["ueba-ecs-common"],
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "ueba-logs"
+    },
+    "mappings": {
+      "properties": {
+        "source": {
+          "properties": {
+            "nat": {
+              "properties": {
+                "ip": { "type": "ip" },
+                "port": { "type": "long" }
+              }
+            }
+          }
+        },
+        "destination": {
+          "properties": {
+            "nat": {
+              "properties": {
+                "ip": { "type": "ip" },
+                "port": { "type": "long" }
+              }
+            }
+          }
+        },
+        "dns": {
+          "properties": {
+            "question": {
+              "properties": {
+                "name": { "type": "keyword" },
+                "type": { "type": "keyword" }
+              }
+            },
+            "response_code": { "type": "keyword" },
+            "resolved_ip": { "type": "ip" }
+          }
+        },
+        "url": {
+          "properties": {
+            "original": { "type": "keyword" },
+            "full": { "type": "wildcard" },
+            "path": { "type": "keyword" },
+            "scheme": { "type": "keyword" },
+            "port": { "type": "long" }
+          }
+        },
+        "http": {
+          "properties": {
+            "request": {
+              "properties": {
+                "mime_type": { "type": "keyword" }
+              }
+            },
+            "response": {
+              "properties": {
+                "mime_type": { "type": "keyword" },
+                "bytes": { "type": "long" }
+              }
+            }
+          }
+        },
+        "user_agent": {
+          "properties": {
+            "original": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  }
+}

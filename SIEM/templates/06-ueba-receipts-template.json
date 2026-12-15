@@ -1,0 +1,45 @@
+{
+  "index_patterns": ["ueba-receipts-*"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "receipt_id": { "type": "keyword" },
+        "action_id": { "type": "keyword" },
+        "detection_id": { "type": "keyword" },
+        "verification_status": { "type": "keyword" },
+        "verification_reason": { "type": "text" },
+        "s_ctrl": {
+          "properties": {
+            "state": { "type": "keyword" },
+            "switch_dpid": { "type": "keyword" },
+            "rule_id": { "type": "keyword" },
+            "checked_at": { "type": "date" }
+          }
+        },
+        "n_post": {
+          "properties": {
+            "allowed_count": { "type": "long" },
+            "blocked_count": { "type": "long" },
+            "window_start": { "type": "date" },
+            "window_end": { "type": "date" },
+            "telemetry_fresh": { "type": "boolean" }
+          }
+        },
+        "evidence_refs": { "type": "keyword" },
+        "baseline_freeze_start": { "type": "date" },
+        "baseline_freeze_end": { "type": "date" },
+        "analyst_verdict": { "type": "keyword" },
+        "analyst_id": { "type": "keyword" },
+        "approval_ref": { "type": "keyword" },
+        "prev_hash": { "type": "keyword" },
+        "record_hash": { "type": "keyword" }
+      }
+    }
+  }
+}
